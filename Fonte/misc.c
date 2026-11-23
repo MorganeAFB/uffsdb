@@ -22,7 +22,7 @@ int cabecalho(tp_table *s, int num_reg)
     printf("\n");
     return aux;
 }
-///////
+
 int drawline(tp_pagina *pagina, tp_table *s, struct fs_objects objeto, int p, int num_page)
 {
 
@@ -31,7 +31,7 @@ int drawline(tp_pagina *pagina, tp_table *s, struct fs_objects objeto, int p, in
     {
         return ERRO_DE_PARAMETRO;
     }*/
-   ///isso fazia com que a página deixasse de ser impressa e como num_page pode ser maior que PAGES, pois pode ser inserido pela 2º vez naquela página um bloco pq foi feita a troca de páginas, então num_page vai ser maior que PAGES
+    /// isso fazia com que a página deixasse de ser impressa e como num_page pode ser maior que PAGES, pois pode ser inserido pela 2º vez naquela página um bloco pq foi feita a troca de páginas, então num_page vai ser maior que PAGES
 
     // ao fazer a inserção de uma tupla, o sistema faz  char *bufferTuple = (char *)uffslloc(tamTupla);  e bufferTuple[0] = 0; isso significa que a tupla é válida (quando a tupla é inválida o valor é 1). Depois bufferTuple[offsetNull++] recebe 0 se a coluna étem algum valor e 1 se a coluna for NULL e faz isso para cada coluna
     //  int *pos_ini, aux = (p * tamTuplaSemByteControle(s, objeto)), num_reg = objeto.qtdCampos;
@@ -121,7 +121,7 @@ int drawline(tp_pagina *pagina, tp_table *s, struct fs_objects objeto, int p, in
     printf("\n");
     return SUCCESS;
 }
-////
+
 void printHistory()
 {
     HIST_ENTRY **comands_list = history_list();
@@ -139,7 +139,7 @@ void deleteHistory()
     clear_history();
     remove("data/hisroty.txt");
 }
-////
+
 void contr()
 {
     printf("Who is helping to developing uffsdb:\n");
@@ -149,7 +149,7 @@ void contr()
     printf("\t Matheus A. V. Dall'Rosa (16-1)\n");
     printf("\t Jefferson Coppini, Jonathan Rauber, Nicholas Brutti, Ricardo Müller (16-2)\n\n");
 }
-////
+
 void help()
 {
     printf("Você está utilizando o DBMS-Interface\n");
@@ -191,7 +191,7 @@ void help()
     printf("\nUPDATE NOME SET coluna = valor[colunaN = valorN] [WHERE condicao];\t- Atualiza valores de uma ou mais colunas na(s) tupla(s) que satisfazem a condicao.\n");
     printf("\t\t\t\t  Se o WHERE for omitido, todas as tuplas da tabela serão atualizadas.\n");
 }
-////
+
 void implement()
 {
     printf("\nComandos SQL implementados no UFFSDB\n");
@@ -227,7 +227,7 @@ void implement()
     printf("CREATE PROCEDURE\n");
     printf("Subconsultas\n");
 }
-////
+
 int objcmp(char *obj, char *str)
 {
     int i;
@@ -256,13 +256,12 @@ void strncpylower(char *dest, char *src, int length)
         dest[i] = tolower(src[i]);
     dest[i] = '\0';
 }
-///
+
 /* ----------------------------------------------------------------------------------------------
     Objetivo:   Verifica se o nome da tabela 'nomeTabela' está nos primeiros bytes de 'linha'
     Parametros: Nome da tabela, char linha.
     Retorno:    INT(1 - Está contido, 0 - Não está)
    ---------------------------------------------------------------------------------------------*/
-
 int TrocaArquivosObj(char *nomeTabela, char *linha)
 {
     int x = 0, r = 0;
@@ -280,7 +279,7 @@ int TrocaArquivosObj(char *nomeTabela, char *linha)
     tabela = NULL;
     return r;
 }
-/////
+
 int pot10(int n)
 {
     if (n == 0)
@@ -339,8 +338,110 @@ double convertD(char u[])
     return get_inteiro(u) + get_decimal(u) * multiplicador;
     // Soma inteiro com decimal.ss
 }
-///
+
 void clear()
 {
     system("clear");
+}
+
+/**
+ * @brief Verifica se o ano informado é bissexto ou não.
+ *
+ * @param year INT
+ * @return INT(1 - É bissexto, 0 - Não é bissexto)
+ */
+int isLeapYear(const int year)
+{
+    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+}
+
+/**
+ * @brief Verifica se uma data é válida no formato ISO ou não.
+ *
+ * Valida formato 'YYYY-MM-DD', ano (0 à 9999), mês (1 à 12) e dias (1 à 31).
+ *
+ * @param date String, data em formato ISO 'YYYY-MM-DD'
+ * @return INT(1 - É valida, 0 - Não é válida)
+ *
+ * @note Trata quando ocorre erros.
+ */
+int isValidDate(const char *date)
+{
+    int year = -1, month = -1, day = -1;
+    int dateSize = TAMANHO_DATE - 1;
+
+    char *invalidDateMessage = "ERROR: invalid date format.\n";
+
+    // Já verifica pois se não as outras verificações podem acabar acessando áreas indevidas
+    int wrongSize = strlen(date) != dateSize;
+    if (wrongSize)
+    {
+        printf("ERROR: invalid date size.\n");
+        return 0;
+    }
+
+    // Verifica se são dígitos
+    for (int i = 0; i < dateSize; i++)
+    {
+        unsigned char c = (unsigned char)date[i];
+
+        if (i == 4 || i == 7)
+        {
+            if (c != '-')
+            {
+                printf("%s", invalidDateMessage);
+                return 0;
+            }
+
+            continue;
+        }
+
+        if (!isdigit(c))
+        {
+            printf("ERROR: invalid digit in the %d position.\n", i);
+            return 0;
+        }
+    }
+
+    int wrongFormat = (sscanf(date, "%4d-%2d-%2d", &year, &month, &day) != 3);
+    if (wrongFormat)
+    {
+        printf("%s", invalidDateMessage);
+        return 0;
+    }
+
+    // Ano
+    int invalidYear = year < 0 || year > 9999;
+    if (invalidYear)
+    {
+        printf("ERROR: invalid year.\n");
+        return 0;
+    }
+
+    // Mês
+    int invalidMonth = month < 1 || month > 12;
+    if (invalidMonth)
+    {
+        printf("ERROR: invalid month.\n");
+        return 0;
+    }
+
+    // Dia
+    int daysByMonth[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int monthLength = daysByMonth[month - 1];
+
+    if (day == 29 && month == 2 && !isLeapYear(year))
+    {
+        printf("ERROR: %d isn't leap year.\n", year);
+        return 0;
+    }
+
+    int invalidDay = day < 1 || day > monthLength;
+    if (invalidDay)
+    {
+        printf("ERROR: invalid day.\n");
+        return 0;
+    }
+
+    return 1;
 }
