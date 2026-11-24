@@ -1770,6 +1770,7 @@ void createTable(rc_insert *t)
 
     strncpylower(tableName, t->objName, TAMANHO_NOME_TABELA);
     strcat(tableName, ".dat\0"); // tableName.dat
+
     if (existeArquivo(tableName))
     {
         printf("ERROR: table already exist\n");
@@ -1778,41 +1779,61 @@ void createTable(rc_insert *t)
 
     table *tab = NULL;
     tab = iniciaTabela(t->objName); // cria a tabela
+
     if (0 == verifyFieldName(t->columnName, t->N))
     {
         freeTable(tab);
         return;
     }
+
     int i;
     int PKcount = 0;
+
     for (i = 0; i < t->N; i++)
     {
+        char tableType = t->type[i];
+        char *columnName = t->columnName[i];
+        int attribute = t->attribute[i];
+        char *value = t->values[i];
 
-        if (t->type[i] == 'S')
+        switch (tableType)
         {
-            size = atoi(t->values[i]);
+        case TYPE_INTEGER:
+            size = sizeof(int);
+            break;
+        case TYPE_DOUBLE:
+            size = sizeof(double);
+            break;
+        case TYPE_CHAR:
+            size = sizeof(char);
+            break;
+        case TYPE_STRING:
+            size = atoi(value);
+
             if (size <= 0)
             {
-                printf("ERROR: invalid size for column \"%s\": VARCHAR size must be a positive integer\n", t->columnName[i]);
+                printf("ERROR: invalid size for column \"%s\": VARCHAR size must be a positive integer\n", columnName);
                 freeTable(tab);
                 return;
             }
 
             if (size > BLOCK_SIZE)
             {
-                printf("ERROR: invalid size for column \"%s\": VARCHAR size exceeds memory limit\n", t->columnName[i]);
+                printf("ERROR: invalid size for column \"%s\": VARCHAR size exceeds memory limit\n", columnName);
                 freeTable(tab);
                 return;
             }
+
+            break;
+        case TYPE_DATE:
+            size = TAMANHO_DATE;
+            break;
+        default:
+            break;
         }
-        else if (t->type[i] == 'I')
-            size = sizeof(int);
-        else if (t->type[i] == 'D')
-            size = sizeof(double);
-        else if (t->type[i] == 'C')
-            size = sizeof(char);
 
         tupleSize += size; // valor do size
+
         if (tupleSize > BLOCK_SIZE)
         { // validação para não exceder o limite da tupla
             printf("ERROR: invalid size %d, size exceeds memory limit of %d\n", tupleSize, BLOCK_SIZE);
@@ -1820,8 +1841,15 @@ void createTable(rc_insert *t)
             return;
         }
 
-        if (t->attribute[i] == PK)
+        if (attribute != FK)
         {
+            strcpy(fkTable, "");
+            strcpy(fkColumn, "");
+        }
+
+        switch (attribute)
+        {
+        case PK:
             PKcount++;
             if (PKcount > 1)
             {
@@ -1829,21 +1857,20 @@ void createTable(rc_insert *t)
                 freeTable(tab);
                 return;
             }
-        }
 
-        if (t->attribute[i] == FK)
-        {
+            break;
+        case FK:
             strncpylower(fkTable, t->fkTable[i], TAMANHO_NOME_TABELA);
             codFK = 1;
             strncpylower(fkColumn, t->fkColumn[i], TAMANHO_NOME_CAMPO);
-        }
-        else
-        {
-            strcpy(fkTable, "");
-            strcpy(fkColumn, "");
+
+            break;
+        default:
+            break;
         }
 
-        tab = adicionaCampo(tab, t->columnName[i], t->type[i], size, t->attribute[i], fkTable, fkColumn, codFK);
+        tab = adicionaCampo(tab, columnName, tableType, size, attribute, fkTable, fkColumn, codFK);
+
         if ((objcmp(fkTable, "") != 0) || (objcmp(fkColumn, "") != 0))
         {
             if (verifyFK(fkTable, fkColumn) == 0)
