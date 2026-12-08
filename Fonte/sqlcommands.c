@@ -64,14 +64,11 @@ int allColumnsExists(rc_insert *s_insert, table *tabela)
     return 1;
 }
 
-/**
- * @brief Verifica se o tipo de um valor inserido (de acordo com seu caractere) é compatível com o tipo da tabela no banco de dados.
- *
- * Tipos disponíveis: INTEGER (I), DOUBLE (D), CHAR (C), STRING (S) e DATE (T)
- *
- * @param char tableType e char insertType
- * @return INT(1 - É compatível, 0 - Não é compatível)
- */
+/* ----------------------------------------------------------------------------------------------
+    Objetivo:   Verifica se o tipo de um valor inserido é compatível com o tipo da coluna.
+    Parametros: char tableType, char insertType.
+    Retorno:    INT(1 - É compatível, 0 - Não é compatível).
+   ---------------------------------------------------------------------------------------------*/
 int typesCompatible(char tableType, char insertType)
 {
     switch (tableType)

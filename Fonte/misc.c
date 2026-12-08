@@ -344,27 +344,21 @@ void clear()
     system("clear");
 }
 
-/**
- * @brief Verifica se o ano informado é bissexto ou não.
- *
- * @param year INT
- * @return INT(1 - É bissexto, 0 - Não é bissexto)
- */
+/* ----------------------------------------------------------------------------------------------
+    Objetivo:   Verifica se o ano informado é bissexto.
+    Parametros: int year.
+    Retorno:    INT(1 - É bissexto, 0 - Não é bissexto).
+   ---------------------------------------------------------------------------------------------*/
 int isLeapYear(const int year)
 {
     return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
 }
 
-/**
- * @brief Verifica se uma data é válida no formato ISO ou não.
- *
- * Valida formato 'YYYY-MM-DD', ano (0 à 9999), mês (1 à 12) e dias (1 à 31).
- *
- * @param date String, data em formato ISO 'YYYY-MM-DD'
- * @return INT(1 - É valida, 0 - Não é válida)
- *
- * @note Trata quando ocorre erros.
- */
+/* ----------------------------------------------------------------------------------------------
+    Objetivo:   Verifica se uma data é válida no formato ISO 'YYYY-MM-DD'.
+    Parametros: char *date.
+    Retorno:    INT(1 - É válida, 0 - Não é válida).
+   ---------------------------------------------------------------------------------------------*/
 int isValidDate(const char *date)
 {
     int year = -1, month = -1, day = -1;
