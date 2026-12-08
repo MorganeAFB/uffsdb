@@ -1339,6 +1339,12 @@ int validaTypesUpdate(inf_query *query, tp_table *esquema, struct fs_objects obj
             return 0;
         }
 
+        if(expectedType == 'T' && !isValidDate(newValue)) {
+            printf("ERROR: invalid date for column \"%s\".\n",
+                columnName);
+            return 0;
+        }
+
         colNode = colNode->prox;
         valNode = valNode->prox;
     }
