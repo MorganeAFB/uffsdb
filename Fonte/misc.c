@@ -422,6 +422,10 @@ int isValidDate(const char *date)
 
     // Dia
     int daysByMonth[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    
+    if(isLeapYear(year)) 
+        daysByMonth[1] = 29;
+
     int monthLength = daysByMonth[month - 1];
 
     if (day == 29 && month == 2 && !isLeapYear(year))
