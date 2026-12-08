@@ -1019,7 +1019,7 @@ void printConsulta(Lista *proj, Lista *result)
     {
         inf_where *jw = (inf_where *)(j->inf);
 
-        if (jw->id == (int)'S')
+        if (jw->id == (int)'S' || jw->id == (int)'T')
             printf(" %-20s ", (char *)(i->inf));
         else
             printf(" %-10s ", (char *)(i->inf));
@@ -1031,7 +1031,7 @@ void printConsulta(Lista *proj, Lista *result)
     for (Nodo *j = ((Lista *)(result->prim->inf))->prim; j; j = j->prox)
     {
         inf_where *jw = (inf_where *)(j->inf);
-        printf("%s", (jw->id == (int)'S') ? "----------------------" : "------------");
+        printf("%s", (jw->id == (int)'S' || jw->id == (int)'T') ? "----------------------" : "------------");
         if (j->prox)
             printf("+");
     }
@@ -1046,12 +1046,12 @@ void printConsulta(Lista *proj, Lista *result)
 
             if (ij->token == COLUNA_NULL)
             {
-                if (ij->id == 'S')
+                if (ij->id == 'S' || ij->id == 'T')
                     printf(" %-20s ", "NULL");
                 else
                     printf(" %-10s ", "NULL");
             }
-            else if (ij->id == 'S')
+            else if (ij->id == 'S' || ij->id == 'T')
                 printf(" %-20s ", (char *)ij->token);
             else if (ij->id == 'I')
             {
@@ -1088,7 +1088,7 @@ void adcResultado(Lista *resultado, tupla *tuple, int *indiceProj, int qtdColuna
 
         if (c->valorCampo == (void *)COLUNA_NULL)
             nw->token = COLUNA_NULL;
-        else if (c->tipoCampo == 'S')
+        else if (c->tipoCampo == 'S' || c->tipoCampo == 'T')
         {
             char *str = uffslloc(sizeof(char) * strlen(c->valorCampo));
             str[0] = '\0';
